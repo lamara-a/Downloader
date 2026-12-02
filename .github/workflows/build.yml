@@ -39,14 +39,14 @@ jobs:
       - name: Compiler l'APK
         run: |
           set -o pipefail
-          buildozer -v android debug 2>&1 | tee build.log
+          run: buildozer -v android debug 2>&1 | tee build.log
 
-      - name: Afficher l'erreur
-        if: always()
+      - name: Show errors
+        if: failure()
         run: |
-          grep -n -A25 "What went wrong" build.log | head -n 50 || true
-          echo "=== FIN DU LOG ==="
-          tail -n 25 build.log
+          grep -n -E "ERROR|FAILED|Traceback|Command failed|error:" build.log | head -n 40
+          echo "=== 60 lignes avant la fin du traceback ==="
+          grep -n -B60 "Buildozer failed to execute" build.log | head -n 80
 
       - uses: actions/upload-artifact@v4
         with:
